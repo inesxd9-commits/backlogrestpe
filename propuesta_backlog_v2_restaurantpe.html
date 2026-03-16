@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo vamos a limpiar el backlog — restaurant.pe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --ink:#1a1814; --ink2:#4a4740; --ink3:#8c897f;
+  --paper:#faf8f4; --paper2:#f2efe8; --paper3:#e8e4da;
+  --red:#c8392b; --red-bg:#fdf0ee;
+  --amber:#b85c1a; --amber-bg:#fdf4ec;
+  --green:#2a6b3c; --green-bg:#edf7f1;
+  --blue:#1a4d8c; --blue-bg:#edf3fc;
+  --purple:#4a2d8c; --purple-bg:#f0edfb;
+  --accent:#c8392b;
+  --serif:'Instrument Serif',Georgia,serif;
+  --sans:'DM Sans',system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.65;font-weight:300}
+
+nav{position:sticky;top:0;z-index:100;background:var(--paper);border-bottom:1px solid var(--paper3);padding:0 40px;display:flex;align-items:center}
+.nav-logo{font-family:var(--serif);font-size:17px;color:var(--ink);padding:14px 0;margin-right:auto;letter-spacing:-.01em}
+.nav-logo em{color:var(--accent);font-style:italic}
+.nav-links{display:flex}
+.nav-links a{font-size:11px;color:var(--ink3);text-decoration:none;padding:16px 12px;letter-spacing:.04em;text-transform:uppercase;transition:color .2s;font-weight:400}
+.nav-links a:hover{color:var(--ink)}
+
+.hero{padding:80px 40px 64px;max-width:900px;margin:0 auto;border-bottom:1px solid var(--paper3)}
+.hero-eyebrow{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:20px}
+.hero h1{font-family:var(--serif);font-size:clamp(34px,5.5vw,54px);line-height:1.1;font-weight:400;letter-spacing:-.02em;margin-bottom:24px}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero-lead{font-size:16px;color:var(--ink2);max-width:600px;line-height:1.75;margin-bottom:40px;font-weight:300}
+.hero-stats{display:flex;gap:36px;flex-wrap:wrap;padding-top:32px;border-top:1px solid var(--paper3)}
+.hstat .n{font-family:var(--serif);font-size:40px;line-height:1;letter-spacing:-.02em}
+.hstat .n.red{color:var(--red)} .hstat .n.amber{color:var(--amber)} .hstat .n.green{color:var(--green)}
+.hstat .l{font-size:12px;color:var(--ink3);margin-top:4px}
+
+section{max-width:900px;margin:0 auto;padding:60px 40px;border-bottom:1px solid var(--paper3)}
+.sec-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:12px}
+.sec-title{font-family:var(--serif);font-size:clamp(24px,4vw,34px);line-height:1.2;font-weight:400;letter-spacing:-.01em;margin-bottom:18px}
+.sec-body{font-size:15px;color:var(--ink2);max-width:640px;line-height:1.75;font-weight:300;margin-bottom:28px}
+
+.analogy{background:var(--paper2);border-left:3px solid var(--accent);padding:18px 22px;margin:24px 0;border-radius:0 8px 8px 0}
+.analogy .a-label{font-size:11px;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;font-weight:500}
+.analogy p{font-size:14px;color:var(--ink2);line-height:1.7;font-weight:300}
+.analogy strong{color:var(--ink);font-weight:500}
+
+/* STRATEGIC BANNER */
+.strategy-banner{background:var(--ink);color:var(--paper);border-radius:16px;padding:28px 32px;margin:28px 0}
+.sb-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:16px;font-weight:500}
+.sb-goals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sb-goal{border-left:2px solid rgba(255,255,255,.2);padding-left:14px}
+.sb-goal .sg-num{font-family:var(--serif);font-size:28px;color:rgba(255,255,255,.3);line-height:1}
+.sb-goal h4{font-size:13px;font-weight:500;color:#fff;margin:4px 0}
+.sb-goal p{font-size:12px;color:rgba(255,255,255,.5);line-height:1.6;font-weight:300}
+
+/* COUNTRY GRID */
+.country-wrap{margin:28px 0}
+.country-header{display:grid;grid-template-columns:140px repeat(4,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--paper3);margin-bottom:4px}
+.country-header span{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;font-weight:500}
+.country-row{display:grid;grid-template-columns:140px repeat(4,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--paper3);align-items:center}
+.country-row.peru{background:var(--red-bg);margin:0 -8px;padding:10px 8px;border-radius:6px;border-bottom:none;margin-bottom:4px}
+.cr-name{font-size:13px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:6px}
+.cr-flag{font-size:16px}
+.cr-bar-wrap{height:5px;background:var(--paper3);border-radius:3px;overflow:hidden;margin-bottom:3px}
+.cr-bar{height:100%;border-radius:3px}
+.cr-val{font-size:12px;font-weight:500}
+.cr-sub{font-size:11px;color:var(--ink3)}
+
+/* PRESSURE CARDS */
+.stack-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.scard{border-radius:12px;padding:18px;border:1px solid var(--paper3);position:relative;overflow:hidden}
+.scard::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.scard.red{background:var(--red-bg)} .scard.red::before{background:var(--red)}
+.scard.amber{background:var(--amber-bg)} .scard.amber::before{background:var(--amber)}
+.scard.green{background:var(--green-bg)} .scard.green::before{background:var(--green)}
+.scard h3{font-size:14px;font-weight:500;margin-bottom:10px}
+.badge-status{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:500;margin-bottom:8px}
+.scard.red .badge-status{background:var(--red);color:#fff}
+.scard.amber .badge-status{background:var(--amber);color:#fff}
+.scard.green .badge-status{background:var(--green);color:#fff}
+.srow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.srow .sl{color:var(--ink3)} .srow .sv{font-weight:500;color:var(--ink)}
+.sbar-wrap{height:5px;background:rgba(0,0,0,.1);border-radius:3px;margin:7px 0;overflow:hidden}
+.sbar{height:100%;border-radius:3px}
+.scard.red .sbar{background:var(--red)} .scard.amber .sbar{background:var(--amber)} .scard.green .sbar{background:var(--green)}
+.scap{font-size:11px;margin-top:6px;line-height:1.5}
+.scard.red .scap{color:#8c2a1e} .scard.amber .scap{color:#7a3d10} .scard.green .scap{color:#1e5030}
+
+/* FORMULA */
+.formula-hero{background:var(--ink);color:var(--paper);border-radius:16px;padding:28px 32px;margin:28px 0}
+.formula-hero .fl{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:12px}
+.formula-hero .fm{font-family:var(--serif);font-size:clamp(16px,2.5vw,22px);letter-spacing:.01em;color:#fff;margin-bottom:14px;line-height:1.5}
+.formula-hero .fm .hi{color:#f5a623}
+.formula-hero .fd{font-size:12px;color:rgba(255,255,255,.45);line-height:1.6}
+
+.vars-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:24px 0}
+.vcard{background:var(--paper2);border-radius:10px;padding:14px 16px;border:1px solid var(--paper3)}
+.vcard .vt{font-size:13px;font-weight:500;margin-bottom:4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vcard .vweight{font-size:11px;padding:1px 7px;border-radius:3px;background:var(--ink);color:#fff;font-weight:500}
+.vcard .vweight.minus{background:#6b3a8c}
+.vcard p{font-size:12px;color:var(--ink3);line-height:1.6;margin-bottom:8px}
+.vscale{display:flex;gap:4px;flex-wrap:wrap}
+.vs-item{font-size:11px;padding:2px 7px;border-radius:4px;background:var(--paper3);color:var(--ink2)}
+.vs-item .vsn{font-weight:500;margin-right:3px;color:var(--ink)}
+
+/* UMBRALES */
+.umbral-row{display:grid;grid-template-columns:80px 1fr 1fr 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--paper3);align-items:center}
+.umbral-row.header span{font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;font-weight:500}
+.uscore{font-family:var(--serif);font-size:22px;font-weight:400}
+.utag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.utag.fast{background:var(--red);color:#fff}
+.utag.prio{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber)}
+.utag.plan{background:var(--blue-bg);color:var(--blue);border:1px solid #93b4e0}
+.utag.temp{background:var(--green-bg);color:var(--green);border:1px solid #8dc4a4}
+.utag.cold{background:var(--paper2);color:var(--ink3);border:1px solid var(--paper3)}
+.udest{font-size:13px;color:var(--ink2)}
+.utime{font-size:12px;color:var(--ink3)}
+
+/* CALCULATOR */
+.calc-wrap{background:var(--paper2);border-radius:14px;padding:24px 28px;margin:24px 0;border:1px solid var(--paper3)}
+.calc-wrap h3{font-size:14px;font-weight:500;margin-bottom:18px}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.calc-field label{font-size:12px;color:var(--ink3);display:block;margin-bottom:5px;font-weight:400;letter-spacing:.02em}
+.calc-field select{width:100%;padding:8px 12px;border-radius:8px;border:1px solid var(--paper3);background:var(--paper);font-family:var(--sans);font-size:13px;color:var(--ink);appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238c897f' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.calc-result{background:var(--ink);border-radius:10px;padding:18px 22px;display:flex;align-items:center;gap:18px;margin-top:18px}
+.cr-score{font-family:var(--serif);font-size:50px;line-height:1;color:#fff;min-width:76px}
+.cr-info .cr-band{font-size:15px;font-weight:500;margin-bottom:4px}
+.cr-info .cr-rec{font-size:12px;color:rgba(255,255,255,.5);line-height:1.5}
+
+/* SIMULATOR */
+.sim-panel{background:var(--paper2);border-radius:14px;padding:24px 28px;margin:24px 0;border:1px solid var(--paper3)}
+.sim-panel h3{font-size:14px;font-weight:500;margin-bottom:18px}
+.sim-controls{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.sim-ctrl label{font-size:12px;color:var(--ink3);display:block;margin-bottom:6px;font-weight:400}
+.sim-ctrl input[type=range]{width:100%;margin-bottom:4px}
+.sim-ctrl .sv{font-size:13px;font-weight:500;color:var(--ink)}
+.sim-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.skpi{background:var(--paper);border-radius:8px;padding:12px;border:1px solid var(--paper3)}
+.skpi .sl{font-size:11px;color:var(--ink3);margin-bottom:3px}
+.skpi .sv{font-size:16px;font-weight:500}
+.skpi .ss{font-size:11px;color:var(--ink3);margin-top:2px}
+.chart-wrap{position:relative;width:100%;height:260px;margin-top:8px}
+
+/* PROJECTION CHARTS */
+.charts-duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.chart-card{background:var(--paper2);border-radius:12px;padding:18px 20px;border:1px solid var(--paper3)}
+.chart-card h4{font-size:13px;font-weight:500;margin-bottom:4px}
+.chart-card p{font-size:12px;color:var(--ink3);margin-bottom:14px;line-height:1.5}
+.chart-card .chart-wrap{height:200px}
+
+/* PHASES */
+.phases{margin:28px 0}
+.phase-item{display:grid;grid-template-columns:72px 1fr;gap:20px;padding:24px 0;border-bottom:1px solid var(--paper3)}
+.phase-item:last-child{border-bottom:none}
+.ph-num{font-family:var(--serif);font-size:44px;line-height:1;color:var(--paper3);font-weight:400;padding-top:4px}
+.ph-content h3{font-size:16px;font-weight:500;margin-bottom:4px}
+.ph-meta{font-size:12px;color:var(--ink3);margin-bottom:8px}
+.ph-content p{font-size:14px;color:var(--ink2);line-height:1.75;font-weight:300}
+.ph-tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:500;margin-bottom:8px}
+.ph-tag.r{background:var(--red-bg);color:var(--red);border:1px solid #e8b0aa}
+.ph-tag.a{background:var(--amber-bg);color:var(--amber);border:1px solid #e8c8a0}
+.ph-tag.g{background:var(--green-bg);color:var(--green);border:1px solid #9acdb0}
+
+/* WIP */
+.cupo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.cupo-card{border:1px solid var(--paper3);border-radius:10px;padding:14px;background:var(--paper)}
+.cupo-card h4{font-size:13px;font-weight:500;margin-bottom:8px}
+.cupo-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;color:var(--ink3)}
+.cupo-row span:last-child{color:var(--ink);font-weight:500}
+
+/* COMPROMISOS */
+.compromiso-list{list-style:none;margin:20px 0}
+.compromiso-list li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--paper3);align-items:flex-start}
+.compromiso-list li:last-child{border-bottom:none}
+.cl-num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;flex-shrink:0;margin-top:2px}
+.cl-text h4{font-size:14px;font-weight:500;margin-bottom:2px}
+.cl-text p{font-size:13px;color:var(--ink3);line-height:1.6;font-weight:300}
+
+.pull-quote{padding:28px 0;margin:28px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--paper3)}
+.pull-quote p{font-family:var(--serif);font-size:clamp(18px,2.8vw,26px);color:var(--ink);line-height:1.4;font-weight:400;letter-spacing:-.01em;max-width:640px}
+.pull-quote p em{color:var(--accent);font-style:italic}
+
+footer{max-width:900px;margin:0 auto;padding:36px 40px 56px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px}
+footer .fl{font-family:var(--serif);font-size:20px;color:var(--ink)}
+footer .fl em{font-style:italic;color:var(--accent)}
+footer .fr{font-size:12px;color:var(--ink3);text-align:right;line-height:1.7}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero h1,.hero-lead,.hero-stats{animation:fadeUp .6s ease both}
+.hero h1{animation-delay:.1s} .hero-lead{animation-delay:.2s} .hero-stats{animation-delay:.3s}
+
+@media(max-width:640px){
+  nav{padding:0 20px} .nav-links{display:none}
+  section,.hero{padding:44px 20px} footer{padding:28px 20px 44px}
+  .stack-grid,.sb-goals,.vars-grid,.sim-controls,.sim-kpis,.charts-duo,.cupo-grid{grid-template-columns:1fr}
+  .umbral-row{grid-template-columns:68px 1fr 1fr} .umbral-row .utime{display:none}
+  .calc-grid{grid-template-columns:1fr}
+  .country-header,.country-row{grid-template-columns:110px 1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><em>restaurant</em>.pe — Producto</div>
+  <div class="nav-links">
+    <a href="#problema">El problema</a>
+    <a href="#paises">Países</a>
+    <a href="#formula">La fórmula</a>
+    <a href="#simulador">Simulador</a>
+    <a href="#plan">El plan</a>
+    <a href="#compromisos">Compromisos</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Propuesta interna · Equipo de Producto · Marzo 2026</div>
+  <h1>Vamos a cerrar el backlog<br><em>de una vez</em> — y crecer<br>hacia el extranjero.</h1>
+  <p class="hero-lead">Tenemos 504 tareas acumuladas, 286 clientes esperando y 148 de esas tareas son de clientes fuera de Perú. Esta propuesta define cómo liquidamos el backlog y ponemos las bases para que nuestras plataformas sean confiables a escala regional.</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="n red">504</div><div class="l">tareas acumuladas</div></div>
+    <div class="hstat"><div class="n red">286</div><div class="l">clientes esperando</div></div>
+    <div class="hstat"><div class="n amber">148</div><div class="l">tareas del extranjero (29%)</div></div>
+    <div class="hstat"><div class="n green">8</div><div class="l">países con clientes activos</div></div>
+  </div>
+</div>
+
+<!-- SECCIÓN 0: ESTRATEGIA -->
+<section>
+  <div class="sec-label">00 — Contexto estratégico</div>
+  <h2 class="sec-title">Tres objetivos que guían<br>cada decisión de prioridad.</h2>
+  <p class="sec-body">Antes de hablar de tareas y fórmulas, necesitamos saber hacia dónde va la empresa. Estos tres objetivos son los que definen qué es realmente importante.</p>
+  <div class="strategy-banner">
+    <div class="sb-label">Prioridades de negocio 2026</div>
+    <div class="sb-goals">
+      <div class="sb-goal">
+        <div class="sg-num">01</div>
+        <h4>Estabilidad en el extranjero</h4>
+        <p>148 tareas del backlog son de clientes internacionales. Cada bug sin resolver en Colombia, Chile o México nos hace parecer inestables ante mercados que recién nos conocen.</p>
+      </div>
+      <div class="sb-goal">
+        <div class="sg-num">02</div>
+        <h4>No perder agilidad</h4>
+        <p>El sistema nuevo no puede ser burocrático. Cada solicitud debe tener respuesta en menos de 48 horas — aunque esa respuesta sea "está congelada por estos motivos".</p>
+      </div>
+      <div class="sb-goal">
+        <div class="sg-num">03</div>
+        <h4>Diversificar fuera de Perú</h4>
+        <p>Hoy el 66% del backlog es peruano. La meta es que en 18 meses los clientes internacionales representen al menos el 40% de nuestros ingresos activos.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 1: PROBLEMA -->
+<section id="problema">
+  <div class="sec-label">01 — El problema</div>
+  <h2 class="sec-title">Cada día que pasa,<br>el problema crece.</h2>
+  <p class="sec-body">No es que el equipo trabaje poco. Es que entran más solicitudes de las que podemos procesar. Sin un sistema de filtro, todo entra al backlog, y el backlog se convierte en una lista que nadie puede priorizar ni cerrar.</p>
+
+  <div class="analogy">
+    <div class="a-label">Para entenderlo mejor</div>
+    <p>Imagina que en un restaurante llegan 32 pedidos por hora, pero la cocina puede preparar 25. Sin un sistema para decidir qué pedidos entran — la cocina colapsa, los tiempos suben y los clientes se van. <strong>Eso es exactamente lo que pasa con nuestro backlog.</strong></p>
+  </div>
+
+  <div class="stack-grid">
+    <div class="scard red">
+      <div class="badge-status">Crítico</div>
+      <h3>Web</h3>
+      <div class="srow"><span class="sl">Entran por semana</span><span class="sv">116 tareas</span></div>
+      <div class="srow"><span class="sl">Capacidad semanal</span><span class="sv">480 hrs</span></div>
+      <div class="sbar-wrap"><div class="sbar" style="width:97%"></div></div>
+      <div class="srow"><span class="sl">Margen disponible</span><span class="sv" style="color:var(--red)">solo 16 hrs/sem</span></div>
+      <p class="scap">Un día malo y ya estamos en déficit. No hay colchón.</p>
+    </div>
+    <div class="scard amber">
+      <div class="badge-status">Déficit</div>
+      <h3>Desktop</h3>
+      <div class="srow"><span class="sl">Entran por semana</span><span class="sv">66 tareas</span></div>
+      <div class="srow"><span class="sl">Capacidad semanal</span><span class="sv">240 hrs</span></div>
+      <div class="sbar-wrap"><div class="sbar" style="width:82%"></div></div>
+      <div class="srow"><span class="sl">Estado real</span><span class="sv" style="color:var(--amber)">ya en déficit</span></div>
+      <p class="scap">Entran más horas de trabajo del que existe capacidad cada semana.</p>
+    </div>
+    <div class="scard green">
+      <div class="badge-status">OK</div>
+      <h3>Android</h3>
+      <div class="srow"><span class="sl">Entran por semana</span><span class="sv">19 tareas</span></div>
+      <div class="srow"><span class="sl">Capacidad semanal</span><span class="sv">200 hrs</span></div>
+      <div class="sbar-wrap"><div class="sbar" style="width:28%"></div></div>
+      <div class="srow"><span class="sl">Margen disponible</span><span class="sv" style="color:var(--green)">amplio</span></div>
+      <p class="scap">Puede absorber parte del backlog de otras plataformas.</p>
+    </div>
+  </div>
+
+  <div style="margin-top:28px">
+    <div class="sec-label">Proyección — ¿qué pasa si no hacemos nada?</div>
+    <div class="charts-duo">
+      <div class="chart-card">
+        <h4>Backlog acumulado sin intervención</h4>
+        <p>Con 32.5 solicitudes/día y capacidad actual, el backlog crece ~150 tareas por mes.</p>
+        <div class="chart-wrap"><canvas id="chartNoAction"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h4>Clientes internacionales afectados</h4>
+        <p>Si no priorizamos el extranjero, los bugs internacionales seguirán acumulándose.</p>
+        <div class="chart-wrap"><canvas id="chartIntl"></canvas></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 2: PAÍSES -->
+<section id="paises">
+  <div class="sec-label">02 — El backlog por país</div>
+  <h2 class="sec-title">Perú concentra el 66%.<br>El extranjero es nuestra oportunidad.</h2>
+  <p class="sec-body">El 29% del backlog (148 tareas) corresponde a clientes en 8 países. Son menos tareas, pero su impacto estratégico es mayor: cada bug resuelto en el extranjero construye la reputación que necesitamos para crecer fuera de Perú.</p>
+
+  <div class="analogy">
+    <div class="a-label">La regla de oro para tareas del extranjero</div>
+    <p>Cualquier solicitud de un país extranjero recibe <strong>+2 puntos automáticos</strong> en la fórmula de priorización. No importa el país — si viene de fuera de Perú, sube en la cola. Así alineamos las decisiones diarias del equipo con la estrategia de expansión.</p>
+  </div>
+
+  <div class="country-wrap">
+    <div class="country-header">
+      <span>País</span><span>Tareas</span><span>Bugs</span><span>Mejoras</span><span>Locales afect.</span>
+    </div>
+    <!-- Peru -->
+    <div class="country-row peru">
+      <div class="cr-name"><span class="cr-flag">🇵🇪</span>Perú</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:100%;background:var(--red)"></div></div>
+        <div class="cr-val" style="color:var(--red)">334 — 66.3%</div>
+      </div>
+      <div><div class="cr-val">103</div><div class="cr-sub">69.6%</div></div>
+      <div><div class="cr-val">150</div><div class="cr-sub">67.6%</div></div>
+      <div><div class="cr-val">189</div></div>
+    </div>
+    <!-- Colombia -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇨🇴</span>Colombia</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:18%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">59 — 11.7%</div>
+      </div>
+      <div><div class="cr-val">15</div><div class="cr-sub">10.1%</div></div>
+      <div><div class="cr-val">30</div><div class="cr-sub">13.5%</div></div>
+      <div><div class="cr-val">33</div></div>
+    </div>
+    <!-- Ecuador -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇪🇨</span>Ecuador</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:13%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">42 — 8.3%</div>
+      </div>
+      <div><div class="cr-val">10</div><div class="cr-sub">6.8%</div></div>
+      <div><div class="cr-val">18</div><div class="cr-sub">8.1%</div></div>
+      <div><div class="cr-val">17</div></div>
+    </div>
+    <!-- Costa Rica -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇨🇷</span>Costa Rica</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:6%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">19 — 3.8%</div>
+      </div>
+      <div><div class="cr-val">3</div></div>
+      <div><div class="cr-val">3</div></div>
+      <div><div class="cr-val">13</div></div>
+    </div>
+    <!-- Guatemala -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇬🇹</span>Guatemala</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:8%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">25 — 5.0%</div>
+      </div>
+      <div><div class="cr-val">6</div></div>
+      <div><div class="cr-val">12</div></div>
+      <div><div class="cr-val">10</div></div>
+    </div>
+    <!-- Rep Dom -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇩🇴</span>Rep. Dom.</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:5%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">17 — 3.4%</div>
+      </div>
+      <div><div class="cr-val">7</div></div>
+      <div><div class="cr-val">7</div></div>
+      <div><div class="cr-val">12</div></div>
+    </div>
+    <!-- El Salvador -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇸🇻</span>El Salvador</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:2%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">5 — 1.0%</div>
+      </div>
+      <div><div class="cr-val">2</div></div>
+      <div><div class="cr-val">2</div></div>
+      <div><div class="cr-val">5</div></div>
+    </div>
+    <!-- Mexico -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇲🇽</span>México</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:1%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">1 — 0.2%</div>
+      </div>
+      <div><div class="cr-val">1</div></div>
+      <div><div class="cr-val">—</div></div>
+      <div><div class="cr-val">1</div></div>
+    </div>
+    <!-- Chile -->
+    <div class="country-row">
+      <div class="cr-name"><span class="cr-flag">🇨🇱</span>Chile</div>
+      <div>
+        <div class="cr-bar-wrap"><div class="cr-bar" style="width:1%;background:var(--blue)"></div></div>
+        <div class="cr-val" style="color:var(--blue)">2 — 0.4%</div>
+      </div>
+      <div><div class="cr-val">1</div></div>
+      <div><div class="cr-val">—</div></div>
+      <div><div class="cr-val">2</div></div>
+    </div>
+  </div>
+
+  <div class="charts-duo" style="margin-top:28px">
+    <div class="chart-card">
+      <h4>Distribución actual del backlog</h4>
+      <p>Perú vs. países internacionales en tareas totales</p>
+      <div class="chart-wrap"><canvas id="chartDistrib"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Meta de distribución — 18 meses</h4>
+      <p>Objetivo: clientes internacionales al 40% de los ingresos activos</p>
+      <div class="chart-wrap"><canvas id="chartMeta"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 3: FÓRMULA -->
+<section id="formula">
+  <div class="sec-label">03 — La solución</div>
+  <h2 class="sec-title">Una fórmula para decidir<br>qué entra y qué no.</h2>
+  <p class="sec-body">Cada solicitud recibe un puntaje automático. Ese puntaje define si entra al sprint esta semana, si espera, o si se congela. Sin discusiones. Sin favoritismos. Las tareas del extranjero tienen un bono automático para alinear con la estrategia de expansión.</p>
+
+  <div class="analogy">
+    <div class="a-label">Para entenderlo mejor</div>
+    <p>Es como el sistema de reservas de un restaurante con lista de espera. <strong>No entran todos los que quieren</strong> — entran los que reservaron, luego los que tienen fecha especial, y finalmente los que pueden esperar. El criterio es claro para todos y no depende del humor del maître.</p>
+  </div>
+
+  <div class="formula-hero">
+    <div class="fl">Fórmula de priorización — Priorization Score (PS)</div>
+    <div class="fm">PS = (<span class="hi">Impacto × 3</span>) + (Complejidad_inv × 2) + (Urgencia × 2) + (Expansión × 2) + (Venta × 1) − (Duplicado × 2)</div>
+    <div class="fd">Score máximo: 26 pts &nbsp;·&nbsp; Mínimo para entrar al backlog: 10 pts &nbsp;·&nbsp; Fast track: ≥ 17 pts &nbsp;·&nbsp; Bono internacional automático: +2 pts si el cliente es del extranjero</div>
+  </div>
+
+  <div class="vars-grid">
+    <div class="vcard">
+      <div class="vt">Impacto en cliente <span class="vweight">×3 — el más importante</span></div>
+      <p>¿Cuántos clientes nuestros se benefician o sufren con esto? Es el factor que más pesa porque nuestro negocio depende de ellos.</p>
+      <div class="vscale">
+        <div class="vs-item"><span class="vsn">1</span>1 cliente</div>
+        <div class="vs-item"><span class="vsn">2</span>2–5 clientes</div>
+        <div class="vs-item"><span class="vsn">3</span>6–10 clientes</div>
+        <div class="vs-item"><span class="vsn">4</span>11–20 clientes</div>
+        <div class="vs-item"><span class="vsn">5</span>+20 clientes</div>
+      </div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Complejidad inversa <span class="vweight">×2</span></div>
+      <p>Las tareas difíciles y largas ocupan más espacio en el sprint. Una tarea de 15 hrs ocupa el lugar de 7 tareas de 2 hrs.</p>
+      <div class="vscale">
+        <div class="vs-item"><span class="vsn">5</span>Muy fácil (~1h)</div>
+        <div class="vs-item"><span class="vsn">4</span>Fácil (~2h)</div>
+        <div class="vs-item"><span class="vsn">3</span>Media (~5h)</div>
+        <div class="vs-item"><span class="vsn">2</span>Difícil (~10h)</div>
+        <div class="vs-item"><span class="vsn">1</span>Muy difícil (+15h)</div>
+      </div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Urgencia temporal <span class="vweight">×2</span></div>
+      <p>¿Hay un plazo concreto o el cliente amenaza con irse si no lo resolvemos pronto?</p>
+      <div class="vscale">
+        <div class="vs-item"><span class="vsn">1</span>Sin urgencia</div>
+        <div class="vs-item"><span class="vsn">2</span>Este mes</div>
+        <div class="vs-item"><span class="vsn">3</span>Esta semana</div>
+        <div class="vs-item"><span class="vsn">4</span>Hoy</div>
+        <div class="vs-item"><span class="vsn">5</span>Churn activo</div>
+      </div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Factor expansión <span class="vweight">×2 — nuevo</span></div>
+      <p>¿El cliente es del extranjero? ¿Resolver esto nos posiciona en un mercado donde queremos crecer?</p>
+      <div class="vscale">
+        <div class="vs-item"><span class="vsn">1</span>Solo Perú</div>
+        <div class="vs-item"><span class="vsn">2</span>Perú + 1 país</div>
+        <div class="vs-item"><span class="vsn">3</span>País extranjero</div>
+        <div class="vs-item"><span class="vsn">4</span>2–3 países ext.</div>
+        <div class="vs-item"><span class="vsn">5</span>4+ países ext.</div>
+      </div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Potencial de venta <span class="vweight">×1</span></div>
+      <p>¿Resolver esto nos ayuda a cerrar un nuevo contrato o ampliar uno existente?</p>
+      <div class="vscale">
+        <div class="vs-item"><span class="vsn">1</span>No aplica</div>
+        <div class="vs-item"><span class="vsn">2</span>Upsell posible</div>
+        <div class="vs-item"><span class="vsn">3</span>Bloquea venta</div>
+        <div class="vs-item"><span class="vsn">4</span>Deal activo</div>
+        <div class="vs-item"><span class="vsn">5</span>Deal + expansión</div>
+      </div>
+    </div>
+    <div class="vcard">
+      <div class="vt">Esfuerzo duplicado <span class="vweight minus">−×2 — penaliza</span></div>
+      <p>¿Ya existe una solicitud igual? ¿El cliente que la pidió sigue activo? Los duplicados y las solicitudes huérfanas restan puntos automáticamente.</p>
+      <div class="vscale">
+        <div class="vs-item"><span class="vsn">0</span>Única, activo</div>
+        <div class="vs-item"><span class="vsn">-2</span>Similar existe</div>
+        <div class="vs-item"><span class="vsn">-4</span>Duplicado</div>
+        <div class="vs-item"><span class="vsn">-6</span>Sin cliente activo</div>
+        <div class="vs-item"><span class="vsn">-8</span>Duplicado + inactivo</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-top:8px">¿A qué corresponde cada puntaje?</div>
+  <div>
+    <div class="umbral-row header">
+      <span>Score</span><span>Nombre</span><span>¿Qué pasa?</span><span>Tiempo máx.</span>
+    </div>
+    <div class="umbral-row">
+      <div class="uscore" style="color:var(--red)">17–26</div>
+      <div><span class="utag fast">Fast track</span></div>
+      <div class="udest">Entra al sprint esta semana sin discusión</div>
+      <div class="utime">24–48 hrs</div>
+    </div>
+    <div class="umbral-row">
+      <div class="uscore" style="color:var(--amber)">13–16</div>
+      <div><span class="utag prio">Prioritario</span></div>
+      <div class="udest">Entra al sprint, antes del viernes</div>
+      <div class="utime">Esta semana</div>
+    </div>
+    <div class="umbral-row">
+      <div class="uscore" style="color:var(--blue)">10–12</div>
+      <div><span class="utag plan">Planificado</span></div>
+      <div class="udest">Backlog activo — próximo ciclo</div>
+      <div class="utime">2–4 semanas</div>
+    </div>
+    <div class="umbral-row">
+      <div class="uscore" style="color:var(--green)">7–9</div>
+      <div><span class="utag temp">Pool templado</span></div>
+      <div class="udest">Revisamos en 30 días</div>
+      <div class="utime">30–60 días</div>
+    </div>
+    <div class="umbral-row">
+      <div class="uscore" style="color:var(--ink3)">0–6</div>
+      <div><span class="utag cold">Congelado</span></div>
+      <div class="udest">Solo reabre si el cliente escala</div>
+      <div class="utime">90+ días</div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-top:36px">Calculadora — prueba con una solicitud real</div>
+  <div class="calc-wrap">
+    <h3>Calcula el score de una solicitud</h3>
+    <div class="calc-grid">
+      <div class="calc-field"><label>¿A cuántos clientes afecta?</label>
+        <select id="ci">
+          <option value="1">1 cliente</option>
+          <option value="2">2–5 clientes</option>
+          <option value="3" selected>6–10 clientes</option>
+          <option value="4">11–20 clientes</option>
+          <option value="5">Más de 20 clientes</option>
+        </select></div>
+      <div class="calc-field"><label>¿Qué tan difícil es de hacer?</label>
+        <select id="cc">
+          <option value="5">Muy fácil (~1 hora)</option>
+          <option value="4">Fácil (~2 horas)</option>
+          <option value="3" selected>Media (~5 horas)</option>
+          <option value="2">Difícil (~10 horas)</option>
+          <option value="1">Muy difícil (+15 horas)</option>
+        </select></div>
+      <div class="calc-field"><label>¿Qué tan urgente es?</label>
+        <select id="cu">
+          <option value="1">Sin urgencia</option>
+          <option value="2" selected>Este mes</option>
+          <option value="3">Esta semana</option>
+          <option value="4">Hoy</option>
+          <option value="5">Churn activo — se va si no resolvemos</option>
+        </select></div>
+      <div class="calc-field"><label>¿Es cliente del extranjero?</label>
+        <select id="cx">
+          <option value="1" selected>No, solo Perú</option>
+          <option value="2">Perú + 1 país</option>
+          <option value="3">Un país extranjero</option>
+          <option value="4">2–3 países del extranjero</option>
+          <option value="5">4 o más países del extranjero</option>
+        </select></div>
+      <div class="calc-field"><label>¿Ayuda a cerrar una venta?</label>
+        <select id="cp">
+          <option value="1" selected>No aplica</option>
+          <option value="2">Posible upsell</option>
+          <option value="3">Bloquea una venta</option>
+          <option value="4">Deal activo en riesgo</option>
+          <option value="5">Deal activo + expansión regional</option>
+        </select></div>
+      <div class="calc-field"><label>¿Es duplicado o cliente inactivo?</label>
+        <select id="ce">
+          <option value="0" selected>No, es única y el cliente está activo</option>
+          <option value="1">Hay algo parecido en el backlog</option>
+          <option value="2">Es un duplicado exacto</option>
+          <option value="3">El cliente ya no está activo</option>
+          <option value="4">Duplicado + cliente inactivo</option>
+        </select></div>
+    </div>
+    <div class="calc-result">
+      <div class="cr-score" id="calc-score">14</div>
+      <div class="cr-info">
+        <div class="cr-band" id="calc-band" style="color:#f5a623">Prioritario</div>
+        <div class="cr-rec" id="calc-rec">Entra al sprint actual, antes del viernes.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 4: SIMULADOR -->
+<section id="simulador">
+  <div class="sec-label">04 — Simulador</div>
+  <h2 class="sec-title">Ajusta los parámetros<br>y ve cuándo terminamos.</h2>
+  <p class="sec-body">Mueve los controles para ver cómo cambia la fecha estimada de cierre del backlog según cuánta capacidad dedicamos y cuántas solicitudes entran. El gráfico se actualiza en tiempo real.</p>
+
+  <div class="sim-panel">
+    <h3>Simulador de liquidación del backlog</h3>
+    <div class="sim-controls">
+      <div class="sim-ctrl">
+        <label>% de capacidad dedicada al backlog</label>
+        <input type="range" min="30" max="100" value="70" step="5" id="pct-s">
+        <div class="sv" id="pct-out">70% de capacidad al backlog</div>
+      </div>
+      <div class="sim-ctrl">
+        <label>Nuevas solicitudes por día</label>
+        <input type="range" min="0" max="40" value="32" step="1" id="new-s">
+        <div class="sv" id="new-out">32 solicitudes / día</div>
+      </div>
+      <div class="sim-ctrl">
+        <label>% de nuevas del extranjero</label>
+        <input type="range" min="0" max="60" value="29" step="1" id="intl-s">
+        <div class="sv" id="intl-out">29% del extranjero</div>
+      </div>
+      <div class="sim-ctrl">
+        <label>Tareas que pasan el filtro PS (% del total)</label>
+        <input type="range" min="20" max="80" value="55" step="5" id="filter-s">
+        <div class="sv" id="filter-out">55% pasan el filtro</div>
+      </div>
+    </div>
+    <div class="sim-kpis">
+      <div class="skpi"><div class="sl">Cierre estimado</div><div class="sv" id="sim-weeks">—</div><div class="ss" id="sim-date">—</div></div>
+      <div class="skpi"><div class="sl">Hrs/sem backlog</div><div class="sv" id="sim-bklog">—</div><div class="ss">de 920 totales</div></div>
+      <div class="skpi"><div class="sl">Tareas reales/sem</div><div class="sv" id="sim-real">—</div><div class="ss" id="sim-real-sub">tras filtro PS</div></div>
+      <div class="skpi"><div class="sl">Estado</div><div class="sv" id="sim-status" style="font-size:14px">—</div><div class="ss" id="sim-status-sub">—</div></div>
+    </div>
+    <div class="chart-wrap"><canvas id="chartSim"></canvas></div>
+  </div>
+</section>
+
+<!-- SECCIÓN 5: PLAN -->
+<section id="plan">
+  <div class="sec-label">05 — El plan</div>
+  <h2 class="sec-title">13 semanas. Tres fases.<br>Un objetivo.</h2>
+  <p class="sec-body">El plan no es trabajar más. Es trabajar diferente durante 13 semanas para liquidar lo acumulado y establecer un sistema que evite que vuelva a pasar.</p>
+
+  <div class="pull-quote">
+    <p>"El backlog no crece porque el equipo es lento. Crece porque <em>no filtramos</em> lo que entra."</p>
+  </div>
+
+  <div class="phases">
+    <div class="phase-item">
+      <div class="ph-num">01</div>
+      <div class="ph-content">
+        <span class="ph-tag r">Semanas 1–3 · Clasificar y congelar</span>
+        <h3>Primero, ordenamos la casa.</h3>
+        <div class="ph-meta">Todo el equipo · 3 semanas · Una sesión de 3 hrs</div>
+        <p>Revisamos las 504 tareas una sola vez y aplicamos la fórmula. Lo que no tenga cliente activo se congela. Las 148 tareas del extranjero se revisan con prioridad — cualquier bug de un cliente internacional que lleve más de 30 días sin respuesta sube automáticamente a fast track. Estimamos reducir el backlog real a ≤ 300 tareas accionables.</p>
+      </div>
+    </div>
+    <div class="phase-item">
+      <div class="ph-num">02</div>
+      <div class="ph-content">
+        <span class="ph-tag a">Semanas 4–10 · Sprint de liquidación</span>
+        <h3>7 semanas enfocadas en cerrar.</h3>
+        <div class="ph-meta">Equipo de desarrollo · 70% de capacidad al backlog</div>
+        <p>El 70% de la capacidad va al backlog priorizado. Orden: bugs del extranjero primero, luego bugs locales, luego Punto de Venta Web, luego Facturación Electrónica y Logística. El 30% restante atiende solicitudes nuevas — solo las que pasen el filtro PS. Revisión de avance cada viernes en 20 minutos.</p>
+      </div>
+    </div>
+    <div class="phase-item">
+      <div class="ph-num">03</div>
+      <div class="ph-content">
+        <span class="ph-tag g">Semanas 11–13 · Cierre y nuevo sistema</span>
+        <h3>El último empujón y el cambio definitivo.</h3>
+        <div class="ph-meta">Todo el equipo · Transición a ciclos de 6 semanas</div>
+        <p>Liquidamos el residuo y arrancamos con ciclos de 6 semanas donde el equipo apuesta por las iniciativas más importantes. A partir de aquí el backlog tiene tamaño máximo, proceso de limpieza trimestral y una cuota mínima del 30% de capacidad para clientes del extranjero.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-top:8px">Cupo máximo por plataforma / semana</div>
+  <div class="cupo-grid">
+    <div class="cupo-card">
+      <h4>Web — máx. 80 tareas/sem</h4>
+      <div class="cupo-row"><span>Entran en promedio</span><span>116/sem</span></div>
+      <div class="cupo-row"><span>Cupo máximo</span><span style="color:var(--red)">80/sem</span></div>
+      <div class="cupo-row"><span>Van al pool frío</span><span>~36 tareas/sem</span></div>
+    </div>
+    <div class="cupo-card">
+      <h4>Desktop — máx. 48 tareas/sem</h4>
+      <div class="cupo-row"><span>Entran en promedio</span><span>66/sem</span></div>
+      <div class="cupo-row"><span>Cupo máximo</span><span style="color:var(--amber)">48/sem</span></div>
+      <div class="cupo-row"><span>Van al pool frío</span><span>~18 tareas/sem</span></div>
+    </div>
+    <div class="cupo-card">
+      <h4>Android — máx. 19 tareas/sem</h4>
+      <div class="cupo-row"><span>Entran en promedio</span><span>19/sem</span></div>
+      <div class="cupo-row"><span>Cupo máximo</span><span style="color:var(--green)">19/sem</span></div>
+      <div class="cupo-row"><span>Van al pool frío</span><span>0 — está OK</span></div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="margin-top:28px">Proyección de distribución internacional</div>
+  <div class="charts-duo">
+    <div class="chart-card">
+      <h4>Reducción del backlog por país (sem 4–10)</h4>
+      <p>Bugs internacionales se atacan primero en el sprint de liquidación.</p>
+      <div class="chart-wrap"><canvas id="chartByCountry"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h4>Evolución hacia meta internacional</h4>
+      <p>% de clientes activos internacionales sobre el total, proyectado a 18 meses.</p>
+      <div class="chart-wrap"><canvas id="chartGrowth"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 6: COMPROMISOS -->
+<section id="compromisos">
+  <div class="sec-label">06 — Lo que necesitamos de cada uno</div>
+  <h2 class="sec-title">El sistema funciona<br>si todos lo usamos.</h2>
+  <p class="sec-body">La fórmula y el plan son inútiles si seguimos aceptando solicitudes por WhatsApp, si alguien puede "colar" una tarea o si no completamos los campos al registrar. Estos son los compromisos del equipo.</p>
+
+  <ul class="compromiso-list">
+    <li>
+      <div class="cl-num">1</div>
+      <div class="cl-text">
+        <h4>Toda solicitud entra por el sistema, sin excepciones</h4>
+        <p>Si no está en el sistema con los 5 campos completos (tipo, proyecto, clientes afectados, país, urgencia), no existe y no entra al sprint.</p>
+      </div>
+    </li>
+    <li>
+      <div class="cl-num">2</div>
+      <div class="cl-text">
+        <h4>Las tareas del extranjero no "esperan turno" — suben automáticamente</h4>
+        <p>El factor expansión en la fórmula hace esto automático. Si alguien intenta bajar la prioridad de una tarea internacional sin cambiar los datos del formulario, el sistema lo ignora.</p>
+      </div>
+    </li>
+    <li>
+      <div class="cl-num">3</div>
+      <div class="cl-text">
+        <h4>No se debate el score — se aplica la fórmula</h4>
+        <p>Si una tarea tiene score 8, va al pool templado. No hay reunión para revisarlo. Si el score cambia (nuevo dato, más clientes afectados), se actualiza y se recalcula.</p>
+      </div>
+    </li>
+    <li>
+      <div class="cl-num">4</div>
+      <div class="cl-text">
+        <h4>Durante 10 semanas, el 70% de la capacidad es intocable</h4>
+        <p>Esas horas van al backlog priorizado. No hay "urgencias" que las rompan salvo bugs fast track (score ≥ 17). Si algo no llega a fast track, espera su turno.</p>
+      </div>
+    </li>
+    <li>
+      <div class="cl-num">5</div>
+      <div class="cl-text">
+        <h4>Ser honestos con los clientes que tienen tareas congeladas</h4>
+        <p>No "lo estamos viendo" — sino "en este momento no cumple los criterios de prioridad, te avisamos cuando cambie". Para clientes del extranjero, la respuesta debe llegar en menos de 24 horas aunque sea para informar que está congelada.</p>
+      </div>
+    </li>
+  </ul>
+
+  <div class="analogy" style="margin-top:28px">
+    <div class="a-label">La promesa</div>
+    <p>En 13 semanas, <strong>cada solicitud que entre tendrá una respuesta clara en menos de 48 horas.</strong> Para clientes internacionales, en menos de 24 horas. Eso es lo que necesitamos para ser confiables a escala regional — no que todo se resuelva ya, sino que cada cliente sepa exactamente qué va a pasar con su solicitud.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="fl"><em>restaurant</em>.pe — Equipo de Producto</div>
+  <div class="fr">Propuesta preparada: Marzo 2026<br>Metodología: Shape Up + Kanban con WIP limits<br>Fórmula PS v2: Impacto×3 + C_inv×2 + Urgencia×2 + Expansión×2 + Venta×1 − Duplicado×2</div>
+</footer>
+
+<script>
+/* ---- CALCULATOR ---- */
+const bands=[
+  {min:17,max:30,label:'Fast track — entra esta semana',color:'#c8392b',rec:'El equipo lo resuelve en 24–48 horas.'},
+  {min:13,max:16,label:'Prioritario',color:'#b85c1a',rec:'Entra al sprint actual, antes del viernes.'},
+  {min:10,max:12,label:'Planificado',color:'#1a4d8c',rec:'Backlog activo — lo atacamos en 2–4 semanas.'},
+  {min:7, max:9, label:'Pool templado',color:'#2a6b3c',rec:'Lo revisamos en 30 días.'},
+  {min:0, max:6, label:'Congelado',color:'#8c897f',rec:'Solo reabre si el cliente escala el problema.'},
+];
+function calcPS(){
+  const I=+document.getElementById('ci').value;
+  const C=+document.getElementById('cc').value;
+  const U=+document.getElementById('cu').value;
+  const X=+document.getElementById('cx').value;
+  const P=+document.getElementById('cp').value;
+  const E=+document.getElementById('ce').value;
+  const ps=Math.max(0,(I*3)+(C*2)+(U*2)+(X*2)+(P*1)-(E*2));
+  const b=bands.find(x=>ps>=x.min&&ps<=x.max)||bands[bands.length-1];
+  document.getElementById('calc-score').textContent=ps;
+  document.getElementById('calc-score').style.color=b.color;
+  document.getElementById('calc-band').textContent=b.label;
+  document.getElementById('calc-band').style.color=b.color;
+  document.getElementById('calc-rec').textContent=b.rec;
+}
+['ci','cc','cu','cx','cp','ce'].forEach(id=>document.getElementById(id).addEventListener('change',calcPS));
+calcPS();
+
+/* ---- SIMULATOR ---- */
+const TOTAL_HRS=1680, TOTAL_CAP=920;
+let simChart=null;
+
+function addWeeks(n){
+  const d=new Date('2026-03-24');
+  d.setDate(d.getDate()+n*7);
+  return d.toLocaleDateString('es-PE',{day:'numeric',month:'short',year:'numeric'});
+}
+
+function updateSim(){
+  const pct=+document.getElementById('pct-s').value;
+  const newDay=+document.getElementById('new-s').value;
+  const intlPct=+document.getElementById('intl-s').value;
+  const filterPct=+document.getElementById('filter-s').value;
+  document.getElementById('pct-out').textContent=pct+'% de capacidad al backlog';
+  document.getElementById('new-out').textContent=newDay+' solicitudes / día';
+  document.getElementById('intl-out').textContent=intlPct+'% del extranjero';
+  document.getElementById('filter-out').textContent=filterPct+'% pasan el filtro';
+
+  const bklogCap=Math.round(TOTAL_CAP*pct/100);
+  const newCap=TOTAL_CAP-bklogCap;
+  const weeklyNewAll=newDay*5;
+  const weeklyFiltered=Math.round(weeklyNewAll*filterPct/100);
+  const weeklyNewHrs=weeklyFiltered*4;
+  const netBurn=bklogCap-weeklyNewHrs;
+
+  document.getElementById('sim-bklog').textContent=bklogCap+' hrs';
+  document.getElementById('sim-real').textContent=weeklyFiltered+' tareas';
+  document.getElementById('sim-real-sub').textContent='de '+weeklyNewAll+' que entran';
+
+  let weeks, statusTxt, statusSub, statusColor;
+  if(netBurn<=0){weeks=Infinity;statusTxt='Sin avance';statusSub='entradas > capacidad';statusColor='#c8392b';}
+  else{
+    weeks=Math.ceil(TOTAL_HRS/netBurn);
+    if(weeks<=10){statusTxt='Alcanzable';statusSub='buen ritmo';statusColor='#2a6b3c';}
+    else if(weeks<=16){statusTxt='Posible';statusSub='ritmo ajustado';statusColor='#b85c1a';}
+    else{statusTxt='Largo plazo';statusSub='considerar ajustes';statusColor='#c8392b';}
+  }
+
+  document.getElementById('sim-weeks').textContent=isFinite(weeks)?weeks+' semanas':'Nunca';
+  document.getElementById('sim-weeks').style.color=statusColor;
+  document.getElementById('sim-date').textContent=isFinite(weeks)?'aprox. '+addWeeks(weeks):'—';
+  document.getElementById('sim-status').textContent=statusTxt;
+  document.getElementById('sim-status').style.color=statusColor;
+  document.getElementById('sim-status-sub').textContent=statusSub;
+
+  const maxW=isFinite(weeks)?Math.min(weeks+2,28):24;
+  const labels=[],remaining=[],newIn=[],intlLine=[];
+  let rem=TOTAL_HRS;
+  for(let w=0;w<=maxW;w++){
+    labels.push('S'+(w+4));
+    remaining.push(Math.max(0,Math.round(rem)));
+    newIn.push(Math.round(w*weeklyNewHrs));
+    intlLine.push(Math.round(Math.max(0,rem)*(intlPct/100)));
+    rem=rem-bklogCap+weeklyNewHrs;
+    if(rem<=0&&w<maxW){
+      for(let r=w+1;r<=maxW;r++){labels.push('S'+(r+4));remaining.push(0);newIn.push(Math.round(r*weeklyNewHrs));intlLine.push(0);}
+      break;
+    }
+  }
+  if(simChart){simChart.destroy();simChart=null;}
+  simChart=new Chart(document.getElementById('chartSim'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'Backlog restante',data:remaining,borderColor:'#c8392b',backgroundColor:'rgba(200,57,43,.08)',fill:true,tension:.35,pointRadius:2,borderWidth:2},
+      {label:'Backlog internacional',data:intlLine,borderColor:'#1a4d8c',borderDash:[5,4],tension:.35,pointRadius:0,borderWidth:1.5,fill:false},
+      {label:'Horas nuevas acumuladas',data:newIn,borderColor:'#2a6b3c',borderDash:[3,3],tension:.35,pointRadius:0,borderWidth:1.5,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+      scales:{
+        x:{ticks:{font:{size:11},maxTicksLimit:10},grid:{color:'rgba(0,0,0,.04)'}},
+        y:{ticks:{font:{size:11},callback:v=>v.toLocaleString()+'h'},grid:{color:'rgba(0,0,0,.04)'}}
+      }
+    }
+  });
+}
+['pct-s','new-s','intl-s','filter-s'].forEach(id=>document.getElementById(id).addEventListener('input',updateSim));
+updateSim();
+
+/* ---- STATIC CHARTS ---- */
+// No action projection
+new Chart(document.getElementById('chartNoAction'),{
+  type:'line',
+  data:{
+    labels:['Hoy','Mes 1','Mes 2','Mes 3','Mes 4','Mes 5','Mes 6'],
+    datasets:[
+      {label:'Sin intervención',data:[504,654,804,954,1104,1254,1404],borderColor:'#c8392b',backgroundColor:'rgba(200,57,43,.08)',fill:true,tension:.3,borderWidth:2,pointRadius:3},
+      {label:'Con este plan',data:[504,420,300,180,80,20,0],borderColor:'#2a6b3c',backgroundColor:'rgba(42,107,60,.06)',fill:true,tension:.3,borderWidth:2,borderDash:[],pointRadius:3},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false}},
+    scales:{x:{ticks:{font:{size:11}}},y:{ticks:{font:{size:11},callback:v=>v+' t'},grid:{color:'rgba(0,0,0,.04)'}}}
+  }
+});
+
+// International bugs without action
+new Chart(document.getElementById('chartIntl'),{
+  type:'bar',
+  data:{
+    labels:['Hoy','Mes 1','Mes 2','Mes 3'],
+    datasets:[
+      {label:'Bugs internacionales acum.',data:[56,90,124,158],backgroundColor:'rgba(26,77,140,.7)',borderRadius:4},
+      {label:'Con plan',data:[56,35,15,0],backgroundColor:'rgba(42,107,60,.7)',borderRadius:4},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{ticks:{font:{size:11}}},y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,.04)'}}}
+  }
+});
+
+// Distribution donut
+new Chart(document.getElementById('chartDistrib'),{
+  type:'doughnut',
+  data:{
+    labels:['Perú (334)','Colombia (59)','Ecuador (42)','Guatemala (25)','Rep. Dom. (17)','Otros (27)'],
+    datasets:[{data:[334,59,42,25,17,27],backgroundColor:['#c8392b','#1a4d8c','#2a6b3c','#b85c1a','#4a2d8c','#8c897f'],borderWidth:2,borderColor:'#faf8f4'}]
+  },
+  options:{responsive:true,maintainAspectRatio:false,cutout:'60%',
+    plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:8,boxWidth:10,boxHeight:10}}}
+  }
+});
+
+// Meta distribution
+new Chart(document.getElementById('chartMeta'),{
+  type:'bar',
+  data:{
+    labels:['Hoy','6 meses','12 meses','18 meses'],
+    datasets:[
+      {label:'Perú',data:[71,62,54,60],backgroundColor:'rgba(200,57,43,.7)',borderRadius:4,stack:'s'},
+      {label:'Internacional',data:[29,38,46,40],backgroundColor:'rgba(26,77,140,.7)',borderRadius:4,stack:'s'},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+'%'}}},
+    scales:{
+      x:{stacked:true,ticks:{font:{size:11}}},
+      y:{stacked:true,max:100,ticks:{font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(0,0,0,.04)'}}
+    }
+  }
+});
+
+// Backlog by country reduction
+new Chart(document.getElementById('chartByCountry'),{
+  type:'bar',
+  data:{
+    labels:['Colombia','Ecuador','Guatemala','Rep. Dom.','El Salvador','Otros'],
+    datasets:[
+      {label:'Backlog hoy',data:[59,42,25,17,5,3],backgroundColor:'rgba(200,57,43,.5)',borderRadius:4},
+      {label:'Al finalizar Fase 2',data:[12,8,5,4,1,1],backgroundColor:'rgba(42,107,60,.7)',borderRadius:4},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{x:{ticks:{font:{size:10}}},y:{ticks:{font:{size:11}},grid:{color:'rgba(0,0,0,.04)'}}}
+  }
+});
+
+// Growth projection
+new Chart(document.getElementById('chartGrowth'),{
+  type:'line',
+  data:{
+    labels:['Hoy','Mes 3','Mes 6','Mes 9','Mes 12','Mes 15','Mes 18'],
+    datasets:[
+      {label:'% clientes internacionales',data:[29,33,38,35,42,40,40],borderColor:'#1a4d8c',backgroundColor:'rgba(26,77,140,.1)',fill:true,tension:.4,borderWidth:2,pointRadius:3},
+      {label:'Meta 40%',data:[40,40,40,40,40,40,40],borderColor:'#2a6b3c',borderDash:[6,4],tension:0,pointRadius:0,borderWidth:1.5,fill:false},
+    ]
+  },
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{font:{size:11}}},
+      y:{min:0,max:60,ticks:{font:{size:11},callback:v=>v+'%'},grid:{color:'rgba(0,0,0,.04)'}}
+    }
+  }
+});
+</script>
+</body>
+</html>
